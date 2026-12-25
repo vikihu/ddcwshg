@@ -4,204 +4,752 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>记录管理</title>
+  <title>爪爪宠物生活馆 · 到店登记与会员管理</title>
   <style>
+    :root {
+      --bg: #fff8f1;
+      --card: #ffffff;
+      --ink: #4a3b32;
+      --ink-soft: #8a7769;
+      --line: #f0e4d8;
+      --coral: #ff8a65;
+      --coral-dark: #f4714b;
+      --peach: #ffd3b6;
+      --mint: #48bfa8;
+      --mint-soft: #e4f7f2;
+      --gold: #f2b544;
+      --gold-soft: #fff5df;
+      --pink-soft: #fff0eb;
+      --shadow: 0 8px 28px rgba(180, 120, 80, .09);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 48px;
-      background: #f5f6f8;
-      color: #1f2329;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       font-size: 14px;
+      line-height: 1.5;
     }
-    .wrap { max-width: 720px; margin: 0 auto; }
-    h1 { margin: 0 0 20px; font-size: 22px; font-weight: 600; }
-    .card {
-      background: #fff;
-      border: 1px solid #e5e6eb;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
-    label { display: block; margin-bottom: 6px; color: #4e5969; }
-    input, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #dcdfe6;
-      border-radius: 6px;
-      font: inherit;
-      outline: none;
-    }
-    input:focus, textarea:focus { border-color: #07c160; }
-    textarea { resize: vertical; min-height: 76px; }
-    .field { margin-bottom: 14px; }
-    .btn {
-      padding: 9px 18px;
-      border: 0;
-      border-radius: 6px;
-      background: #07c160;
+    .icon { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; vertical-align: middle; }
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-lg { width: 24px; height: 24px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 60px; }
+
+    /* 顶部横幅 */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: 0 -20px 24px;
+      padding: 34px 20px 76px;
+      background: linear-gradient(125deg, #ffb38a 0%, #ff8a65 52%, #f97c6a 100%);
       color: #fff;
-      font: inherit;
-      cursor: pointer;
     }
-    .btn:disabled { opacity: .6; cursor: not-allowed; }
-    .btn-link {
-      padding: 2px 6px;
-      border: 0;
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      bottom: -70px;
+      width: 260px;
+      height: 260px;
+      background: rgba(255, 255, 255, .13);
+      border-radius: 50%;
+    }
+    .hero-inner { position: relative; max-width: 1080px; margin: 0 auto; z-index: 1; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 56px; height: 56px; border-radius: 18px;
+      background: rgba(255, 255, 255, .95);
+      color: var(--coral-dark);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(160, 70, 40, .18);
+    }
+    .brand-badge .icon { width: 32px; height: 32px; }
+    .brand h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: .5px; }
+    .brand p { margin: 3px 0 0; font-size: 13px; opacity: .92; }
+    .hero-paws { position: absolute; right: 8%; top: 26px; color: rgba(255, 255, 255, .22); display: flex; gap: 22px; transform: rotate(-18deg); }
+    .hero-paws .icon { width: 34px; height: 34px; }
+    .hero-paws .icon:last-child { width: 22px; height: 22px; margin-top: 44px; }
+
+    /* 统计卡 */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: -52px;
+      position: relative;
+      z-index: 2;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .stat-icon { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; }
+    .stat-icon .icon { width: 22px; height: 22px; }
+    .stat-icon.orange { background: var(--pink-soft); color: var(--coral-dark); }
+    .stat-icon.mint { background: var(--mint-soft); color: var(--mint); }
+    .stat-icon.gold { background: var(--gold-soft); color: var(--gold); }
+    .stat-label { font-size: 12px; color: var(--ink-soft); }
+    .stat-value { font-size: 23px; font-weight: 700; line-height: 1.25; }
+
+    /* 标签页 */
+    .tabs {
+      display: flex; gap: 8px;
+      margin: 24px 0 18px;
+      border-bottom: 2px solid var(--line);
+    }
+    .tab {
+      display: flex; align-items: center; gap: 8px;
+      padding: 11px 20px;
+      border: 0; border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
       background: none;
-      color: #f53f3f;
-      font: inherit;
+      color: var(--ink-soft);
+      font: inherit; font-weight: 600; font-size: 15px;
       cursor: pointer;
+      border-radius: 10px 10px 0 0;
     }
-    .msg { min-height: 20px; margin-bottom: 8px; color: #f53f3f; }
-    .msg.ok { color: #07c160; }
-    ul { list-style: none; margin: 0; padding: 0; }
-    li {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0;
-      border-top: 1px solid #f0f1f3;
+    .tab:hover { color: var(--coral-dark); }
+    .tab.active { color: var(--coral-dark); border-bottom-color: var(--coral); background: var(--pink-soft); }
+
+    /* 布局与卡片 */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: 370px 1fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
     }
-    li:first-child { border-top: 0; }
-    .item-title { font-weight: 500; word-break: break-word; }
-    .item-content { margin-top: 4px; color: #4e5969; white-space: pre-wrap; word-break: break-word; }
-    .item-time { margin-top: 4px; font-size: 12px; color: #86909c; }
-    .empty { padding: 24px 0; text-align: center; color: #86909c; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .card-title { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 16px; font-weight: 700; }
+    .card-title .icon { color: var(--coral); }
+    .link-btn {
+      border: 0; background: none; padding: 0;
+      color: var(--coral-dark); font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* 表单 */
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    .field { margin-bottom: 15px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 13px;
+      border: 1.5px solid var(--line); border-radius: 10px;
+      background: #fffdfb; color: var(--ink); font: inherit;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255, 138, 101, .15);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { position: relative; }
+    .pill input { position: absolute; opacity: 0; pointer-events: none; }
+    .pill span {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 13px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: #fffdfb;
+      color: var(--ink-soft); font-size: 13px; cursor: pointer;
+      transition: all .15s;
+    }
+    .pill input:checked + span {
+      border-color: var(--coral); background: var(--pink-soft);
+      color: var(--coral-dark); font-weight: 600;
+    }
+    .pill input:checked + span .icon { color: var(--coral-dark); }
+    .form-hint { font-size: 12px; color: var(--ink-soft); margin: -4px 0 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border: 0; border-radius: 10px;
+      background: var(--coral); color: #fff;
+      font: inherit; font-weight: 600; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 138, 101, .28);
+      transition: background .15s, transform .1s;
+    }
+    .btn:hover { background: var(--coral-dark); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-ghost { background: var(--line); color: var(--ink-soft); box-shadow: none; }
+    .btn-ghost:hover { background: #e7d8c9; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; box-shadow: none; }
+    .btn-danger { background: none; color: #d97070; box-shadow: none; padding: 5px; }
+    .btn-danger:hover { background: #fff0f0; }
+    .btn-edit { background: none; color: var(--mint); box-shadow: none; padding: 5px; }
+    .btn-edit:hover { background: var(--mint-soft); }
+    .actions { display: flex; gap: 8px; }
+
+    /* 搜索与列表 */
+    .search {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #b9a798; }
+    .search input { padding-left: 36px; }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 0; border-top: 1px dashed var(--line);
+    }
+    .list li:first-child { border-top: 0; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-weight: 700;
+    }
+    .avatar.cat { background: var(--pink-soft); color: var(--coral-dark); }
+    .avatar.dog { background: var(--gold-soft); color: var(--gold); }
+    .avatar.small { background: var(--mint-soft); color: var(--mint); }
+    .avatar.other { background: #f0ecff; color: #9b86e8; }
+    .avatar.member { background: var(--mint-soft); color: var(--mint); }
+    .item-main { flex: 1; min-width: 0; }
+    .item-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .item-name { font-weight: 700; font-size: 15px; }
+    .item-sub { margin-top: 3px; font-size: 12px; color: var(--ink-soft); }
+    .item-note { margin-top: 5px; color: var(--ink-soft); white-space: pre-wrap; word-break: break-word; }
+    .badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge.service { background: var(--pink-soft); color: var(--coral-dark); }
+    .badge.type { background: #f6f1ec; color: var(--ink-soft); }
+    .badge.普通会员 { background: #f3f0ec; color: #7d6e62; }
+    .badge.银卡会员 { background: #eef2f6; color: #6b849e; }
+    .badge.金卡会员 { background: var(--gold-soft); color: #c58b20; }
+    .badge.钻石会员 { background: #f0ecff; color: #8566d9; }
+    .points {
+      display: inline-flex; align-items: center; gap: 4px;
+      color: #c58b20; font-weight: 700; font-size: 13px;
+      margin-left: auto; white-space: nowrap;
+    }
+    .item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .empty { padding: 44px 12px; text-align: center; color: #b7a596; }
+    .empty .icon { width: 44px; height: 44px; color: #e8d8c8; margin-bottom: 8px; }
+    .empty p { margin: 0; }
+
+    /* 提示条 */
+    #toast {
+      position: fixed; right: 24px; top: 24px; z-index: 99;
+      padding: 11px 18px; border-radius: 10px;
+      background: #4a3b32; color: #fff; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+      opacity: 0; transform: translateY(-10px); pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.ok { background: var(--mint); }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .hero-paws { display: none; }
+    }
+    @media (max-width: 520px) {
+      .brand h1 { font-size: 20px; }
+      .stat { padding: 12px; gap: 10px; }
+      .stat-value { font-size: 19px; }
+      .card { padding: 16px; }
+      .tab { padding: 10px 14px; font-size: 14px; }
+    }
   </style>
 </head>
 
 <body>
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="i-paw" viewBox="0 0 24 24">
+      <circle cx="5.5" cy="9" r="2" /><circle cx="9.5" cy="5.5" r="2" />
+      <circle cx="14.5" cy="5.5" r="2" /><circle cx="18.5" cy="9" r="2" />
+      <path d="M12 10.2c-3.1 0-5.7 2.4-5.7 5.1 0 1.9 1.4 3.2 3.1 3.2 1.1 0 1.8-.4 2.6-.4s1.5.4 2.6.4c1.7 0 3.1-1.3 3.1-3.2 0-2.7-2.6-5.1-5.7-5.1z" />
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3.5" /><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5z" />
+      <circle cx="17.5" cy="9" r="2.6" /><path d="M16 14.2c2.8.2 5.5 1.9 5.5 4.8h-4.2z" />
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <path d="M7 2v3M17 2v3M3 8h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 4h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" />
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 6.9a4.8 4.8 0 0 1 8.5 2.9C20.5 15.6 12 21 12 21z" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7M14 10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4l11-11-4-4L4 16zm13-15l2-2 4 4-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+  </svg>
+
+  <header class="hero">
+    <div class="hero-paws"><svg class="icon"><use href="#i-paw" /></svg><svg class="icon"><use href="#i-paw" /></svg></div>
+    <div class="hero-inner">
+      <div class="brand">
+        <div class="brand-badge"><svg class="icon"><use href="#i-paw" /></svg></div>
+        <div>
+          <h1>爪爪宠物生活馆</h1>
+          <p>到店登记 · 会员管理 · 记录每一次温暖相遇</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
   <div class="wrap">
-    <h1>记录管理</h1>
-
-    <div class="card">
-      <h2>新增记录</h2>
-      <form id="record-form">
-        <div class="field">
-          <label for="title">标题</label>
-          <input id="title" name="title" maxlength="200" required placeholder="请输入标题" />
-        </div>
-        <div class="field">
-          <label for="content">内容</label>
-          <textarea id="content" name="content" maxlength="2000" placeholder="请输入内容（选填）"></textarea>
-        </div>
-        <div id="msg" class="msg"></div>
-        <button id="submit-btn" class="btn" type="submit">提交</button>
-      </form>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon orange"><svg class="icon"><use href="#i-users" /></svg></div>
+        <div><div class="stat-label">注册会员</div><div class="stat-value" id="stat-members">0</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon mint"><svg class="icon"><use href="#i-calendar" /></svg></div>
+        <div><div class="stat-label">今日到店</div><div class="stat-value" id="stat-today">0</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon orange"><svg class="icon"><use href="#i-paw" /></svg></div>
+        <div><div class="stat-label">累计到店</div><div class="stat-value" id="stat-visits">0</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon gold"><svg class="icon"><use href="#i-star" /></svg></div>
+        <div><div class="stat-label">累计积分</div><div class="stat-value" id="stat-points">0</div></div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>记录列表</h2>
-      <ul id="record-list"></ul>
-      <div id="empty" class="empty" hidden>暂无记录</div>
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="visits"><svg class="icon"><use href="#i-paw" /></svg>到店登记</button>
+      <button class="tab" type="button" data-tab="members"><svg class="icon"><use href="#i-users" /></svg>会员管理</button>
     </div>
+
+    <!-- 到店登记 -->
+    <section class="panel active" id="panel-visits">
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><svg class="icon"><use href="#i-plus" /></svg>新增到店登记</h2>
+          </div>
+          <form id="visit-form">
+            <div class="field">
+              <label for="visit-member">选择会员</label>
+              <select id="visit-member" required></select>
+              <div class="form-hint">还没有会员？<button class="link-btn" type="button" id="goto-member">先去添加会员</button></div>
+            </div>
+            <div class="field">
+              <label for="pet-name">宠物昵称</label>
+              <input id="pet-name" maxlength="50" required placeholder="例如：团子、奶糖" />
+            </div>
+            <div class="field">
+              <label>宠物类型</label>
+              <div class="pill-group" id="pet-type-group">
+                <label class="pill"><input type="radio" name="petType" value="猫咪" checked /><span><svg class="icon icon-sm"><use href="#i-paw" /></svg>猫咪</span></label>
+                <label class="pill"><input type="radio" name="petType" value="狗狗" /><span><svg class="icon icon-sm"><use href="#i-paw" /></svg>狗狗</span></label>
+                <label class="pill"><input type="radio" name="petType" value="小宠" /><span><svg class="icon icon-sm"><use href="#i-paw" /></svg>小宠</span></label>
+                <label class="pill"><input type="radio" name="petType" value="其他" /><span><svg class="icon icon-sm"><use href="#i-paw" /></svg>其他</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label>服务项目</label>
+              <div class="pill-group" id="service-group">
+                <label class="pill"><input type="radio" name="service" value="洗护" checked /><span>洗护</span></label>
+                <label class="pill"><input type="radio" name="service" value="美容" /><span>美容</span></label>
+                <label class="pill"><input type="radio" name="service" value="寄养" /><span>寄养</span></label>
+                <label class="pill"><input type="radio" name="service" value="诊疗" /><span>诊疗</span></label>
+                <label class="pill"><input type="radio" name="service" value="其他" /><span>其他</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="visit-note">备注</label>
+              <textarea id="visit-note" maxlength="1000" placeholder="毛发情况、特殊习性、服务要求等（选填）"></textarea>
+            </div>
+            <p class="form-hint"><svg class="icon icon-sm"><use href="#i-star" /></svg> 每次到店自动为会员累计 10 积分</p>
+            <button class="btn btn-block" type="submit"><svg class="icon"><use href="#i-check" /></svg>确认到店登记</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><svg class="icon"><use href="#i-clock" /></svg>到店记录</h2>
+            <span class="form-hint" id="visit-count" style="margin:0"></span>
+          </div>
+          <div class="search">
+            <svg class="icon"><use href="#i-search" /></svg>
+            <input id="visit-search" placeholder="搜索宠物昵称、主人或手机号" />
+          </div>
+          <ul class="list" id="visit-list"></ul>
+          <div class="empty" id="visit-empty" hidden>
+            <svg class="icon"><use href="#i-paw" /></svg>
+            <p>还没有到店记录，快登记第一只小可爱吧</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 会员管理 -->
+    <section class="panel" id="panel-members">
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><svg class="icon"><use href="#i-heart" /></svg><span id="member-form-title">新增会员</span></h2>
+            <button class="link-btn" type="button" id="cancel-edit" hidden>取消编辑</button>
+          </div>
+          <form id="member-form">
+            <div class="field">
+              <label for="member-name">主人姓名</label>
+              <input id="member-name" maxlength="50" required placeholder="请输入姓名" />
+            </div>
+            <div class="field">
+              <label for="member-phone">手机号</label>
+              <input id="member-phone" maxlength="30" required placeholder="请输入联系电话" />
+            </div>
+            <div class="field">
+              <label for="member-level">会员等级</label>
+              <select id="member-level">
+                <option>普通会员</option>
+                <option>银卡会员</option>
+                <option>金卡会员</option>
+                <option>钻石会员</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="member-points">初始积分</label>
+              <input id="member-points" type="number" min="0" value="0" />
+            </div>
+            <button class="btn btn-block" type="submit"><svg class="icon"><use href="#i-check" /></svg><span id="member-submit-text">保存会员</span></button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><svg class="icon"><use href="#i-users" /></svg>会员列表</h2>
+            <span class="form-hint" id="member-count" style="margin:0"></span>
+          </div>
+          <div class="search">
+            <svg class="icon"><use href="#i-search" /></svg>
+            <input id="member-search" placeholder="搜索姓名或手机号" />
+          </div>
+          <ul class="list" id="member-list"></ul>
+          <div class="empty" id="member-empty" hidden>
+            <svg class="icon"><use href="#i-paw" /></svg>
+            <p>还没有会员，先在左侧添加一位吧</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <script>
-    const form = document.getElementById('record-form');
-    const titleInput = document.getElementById('title');
-    const contentInput = document.getElementById('content');
-    const submitBtn = document.getElementById('submit-btn');
-    const msg = document.getElementById('msg');
-    const list = document.getElementById('record-list');
-    const empty = document.getElementById('empty');
+  <div id="toast"></div>
 
-    function showMsg(text, ok = false) {
-      msg.textContent = text;
-      msg.className = ok ? 'msg ok' : 'msg';
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { members: [], visits: [], editingMemberId: null };
+    let toastTimer = null;
+
+    function icon(name, cls = 'icon') {
+      const span = document.createElement('span');
+      span.innerHTML = '<svg class="' + cls + '"><use href="#i-' + name + '" /></svg>';
+      return span.firstElementChild;
     }
 
-    async function request(url, options = {}) {
+    function toast(text, ok = false) {
+      const el = $('toast');
+      el.textContent = text;
+      el.className = ok ? 'show ok' : 'show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ''; }, 2600);
+    }
+
+    async function api(url, options = {}) {
       const res = await fetch(url, options);
       const data = await res.json();
-      if (!res.ok || data.code !== 0) {
-        throw new Error(data.errorMsg || '请求失败');
-      }
+      if (!res.ok || data.code !== 0) throw new Error(data.errorMsg || '请求失败');
       return data.data;
     }
 
-    function render(records) {
+    function radioValue(name) {
+      const el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : '';
+    }
+
+    function todayStr() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function badge(text, cls) {
+      return el('span', 'badge ' + cls, text);
+    }
+
+    function avatar(label, cls) {
+      return el('div', 'avatar ' + cls, label);
+    }
+
+    function renderStats() {
+      $('stat-members').textContent = state.members.length;
+      $('stat-visits').textContent = state.visits.length;
+      $('stat-today').textContent = state.visits.filter(v => v.createdAt.startsWith(todayStr())).length;
+      $('stat-points').textContent = state.members.reduce((sum, m) => sum + (m.points || 0), 0);
+    }
+
+    function renderMemberOptions() {
+      const select = $('visit-member');
+      const prev = select.value;
+      select.textContent = '';
+      if (!state.members.length) {
+        const opt = el('option', '', '暂无会员，请先添加');
+        opt.value = '';
+        select.appendChild(opt);
+        return;
+      }
+      state.members.forEach(m => {
+        const opt = el('option', '', m.name + ' · ' + m.phone + '（' + m.level + '）');
+        opt.value = String(m.id);
+        select.appendChild(opt);
+      });
+      if (prev && state.members.some(m => String(m.id) === prev)) select.value = prev;
+    }
+
+    function renderVisits() {
+      const q = $('visit-search').value.trim().toLowerCase();
+      const rows = state.visits.filter(v =>
+        !q || [v.petName, v.memberName, v.memberPhone, v.petType, v.service]
+          .some(s => (s || '').toLowerCase().includes(q))
+      );
+      const list = $('visit-list');
       list.textContent = '';
-      empty.hidden = records.length > 0;
-      records.forEach(function (item) {
-        const li = document.createElement('li');
+      $('visit-empty').hidden = rows.length > 0;
+      $('visit-count').textContent = rows.length + ' 条记录';
 
-        const info = document.createElement('div');
-        const title = document.createElement('div');
-        title.className = 'item-title';
-        title.textContent = item.title;
-        info.appendChild(title);
+      const avatarClass = { '猫咪': 'cat', '狗狗': 'dog', '小宠': 'small' };
+      rows.forEach(v => {
+        const li = el('li');
+        li.appendChild(avatar((v.petName || '?').slice(0, 1), avatarClass[v.petType] || 'other'));
 
-        if (item.content) {
-          const content = document.createElement('div');
-          content.className = 'item-content';
-          content.textContent = item.content;
-          info.appendChild(content);
-        }
+        const main = el('div', 'item-main');
+        const top = el('div', 'item-top');
+        top.appendChild(el('span', 'item-name', v.petName));
+        top.appendChild(badge(v.petType, 'type'));
+        top.appendChild(badge(v.service, 'service'));
+        main.appendChild(top);
 
-        const time = document.createElement('div');
-        time.className = 'item-time';
-        time.textContent = item.createdAt;
-        info.appendChild(time);
+        main.appendChild(el('div', 'item-sub',
+          '主人：' + (v.memberName || '未知') + (v.memberPhone ? ' · ' + v.memberPhone : '') +
+          ' ｜ ' + v.createdAt));
+        if (v.note) main.appendChild(el('div', 'item-note', v.note));
+        li.appendChild(main);
 
-        const del = document.createElement('button');
-        del.className = 'btn-link';
+        const actions = el('div', 'item-actions');
+        const del = el('button', 'btn-danger', '');
         del.type = 'button';
-        del.textContent = '删除';
-        del.addEventListener('click', function () { remove(item.id); });
+        del.title = '删除记录';
+        del.appendChild(icon('trash', 'icon icon-sm'));
+        del.addEventListener('click', () => removeVisit(v.id));
+        actions.appendChild(del);
+        li.appendChild(actions);
 
-        li.appendChild(info);
-        li.appendChild(del);
         list.appendChild(li);
       });
     }
 
-    async function load() {
+    function renderMembers() {
+      const q = $('member-search').value.trim().toLowerCase();
+      const rows = state.members.filter(m =>
+        !q || (m.name || '').toLowerCase().includes(q) || (m.phone || '').toLowerCase().includes(q)
+      );
+      const list = $('member-list');
+      list.textContent = '';
+      $('member-empty').hidden = rows.length > 0;
+      $('member-count').textContent = rows.length + ' 位会员';
+
+      rows.forEach(m => {
+        const li = el('li');
+        li.appendChild(avatar((m.name || '?').slice(0, 1), 'member'));
+
+        const main = el('div', 'item-main');
+        const top = el('div', 'item-top');
+        top.appendChild(el('span', 'item-name', m.name));
+        top.appendChild(badge(m.level, m.level));
+        const pts = el('span', 'points');
+        pts.appendChild(icon('star', 'icon icon-sm'));
+        pts.appendChild(document.createTextNode(String(m.points)));
+        top.appendChild(pts);
+        main.appendChild(top);
+
+        main.appendChild(el('div', 'item-sub',
+          m.phone + ' ｜ 到店 ' + m.visitCount + ' 次 ｜ 加入于 ' + m.createdAt));
+        li.appendChild(main);
+
+        const actions = el('div', 'item-actions');
+        const edit = el('button', 'btn-edit', '');
+        edit.type = 'button';
+        edit.title = '编辑会员';
+        edit.appendChild(icon('edit', 'icon icon-sm'));
+        edit.addEventListener('click', () => startEditMember(m));
+        const del = el('button', 'btn-danger', '');
+        del.type = 'button';
+        del.title = '删除会员';
+        del.appendChild(icon('trash', 'icon icon-sm'));
+        del.addEventListener('click', () => removeMember(m));
+        actions.appendChild(edit);
+        actions.appendChild(del);
+        li.appendChild(actions);
+
+        list.appendChild(li);
+      });
+    }
+
+    async function loadAll() {
       try {
-        render(await request('/api/records'));
+        const [members, visits] = await Promise.all([
+          api('/api/members'), api('/api/visits')
+        ]);
+        state.members = members;
+        state.visits = visits;
+        renderStats();
+        renderMemberOptions();
+        renderVisits();
+        renderMembers();
       } catch (e) {
-        showMsg(e.message);
+        toast(e.message);
       }
     }
 
-    async function remove(id) {
-      try {
-        await request('/api/records/' + id, { method: 'DELETE' });
-        await load();
-      } catch (e) {
-        showMsg(e.message);
-      }
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     }
 
-    form.addEventListener('submit', async function (e) {
+    function startEditMember(m) {
+      state.editingMemberId = m.id;
+      $('member-form-title').textContent = '编辑会员';
+      $('member-submit-text').textContent = '保存修改';
+      $('cancel-edit').hidden = false;
+      $('member-name').value = m.name;
+      $('member-phone').value = m.phone;
+      $('member-level').value = m.level;
+      $('member-points').value = m.points;
+      switchTab('members');
+      $('member-name').focus();
+    }
+
+    function resetMemberForm() {
+      state.editingMemberId = null;
+      $('member-form').reset();
+      $('member-points').value = '0';
+      $('member-form-title').textContent = '新增会员';
+      $('member-submit-text').textContent = '保存会员';
+      $('cancel-edit').hidden = true;
+    }
+
+    async function removeVisit(id) {
+      if (!confirm('确定删除这条到店记录吗？会员积分将同步扣减 10 分。')) return;
+      try {
+        await api('/api/visits/' + id, { method: 'DELETE' });
+        toast('已删除到店记录', true);
+        await loadAll();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function removeMember(m) {
+      if (!confirm('确定删除会员「' + m.name + '」吗？其到店记录也会一并删除。')) return;
+      try {
+        await api('/api/members/' + m.id, { method: 'DELETE' });
+        if (state.editingMemberId === m.id) resetMemberForm();
+        toast('已删除会员', true);
+        await loadAll();
+      } catch (e) { toast(e.message); }
+    }
+
+    document.querySelectorAll('.tab').forEach(tab =>
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab))
+    );
+    $('goto-member').addEventListener('click', () => { switchTab('members'); $('member-name').focus(); });
+    $('cancel-edit').addEventListener('click', resetMemberForm);
+    $('visit-search').addEventListener('input', renderVisits);
+    $('member-search').addEventListener('input', renderMembers);
+
+    $('visit-form').addEventListener('submit', async function (e) {
       e.preventDefault();
-      const title = titleInput.value.trim();
-      if (!title) {
-        showMsg('请输入标题');
-        return;
-      }
-      submitBtn.disabled = true;
+      const memberId = $('visit-member').value;
+      const petName = $('pet-name').value.trim();
+      if (!memberId) { toast('请先添加并选择会员'); return; }
+      if (!petName) { toast('请填写宠物昵称'); return; }
+      const btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
       try {
-        await request('/api/records', {
+        await api('/api/visits', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: title, content: contentInput.value.trim() })
+          body: JSON.stringify({
+            memberId: Number(memberId),
+            petName: petName,
+            petType: radioValue('petType'),
+            service: radioValue('service'),
+            note: $('visit-note').value.trim()
+          })
         });
-        form.reset();
-        showMsg('提交成功', true);
-        await load();
-      } catch (err) {
-        showMsg(err.message);
-      } finally {
-        submitBtn.disabled = false;
-      }
+        $('pet-name').value = '';
+        $('visit-note').value = '';
+        toast('到店登记成功，会员积分 +10', true);
+        await loadAll();
+      } catch (err) { toast(err.message); }
+      finally { btn.disabled = false; }
     });
 
-    load();
+    $('member-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const payload = {
+        name: $('member-name').value.trim(),
+        phone: $('member-phone').value.trim(),
+        level: $('member-level').value,
+        points: Number($('member-points').value || 0)
+      };
+      if (!payload.name || !payload.phone) { toast('请填写姓名和手机号'); return; }
+      const btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const editing = state.editingMemberId;
+      try {
+        await api(editing ? '/api/members/' + editing : '/api/members', {
+          method: editing ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        resetMemberForm();
+        toast(editing ? '会员信息已更新' : '会员添加成功', true);
+        await loadAll();
+      } catch (err) { toast(err.message); }
+      finally { btn.disabled = false; }
+    });
+
+    loadAll();
   </script>
 </body>
 

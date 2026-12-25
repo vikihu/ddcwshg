@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.exc import OperationalError
 
 from wxcloudrun import db
-from wxcloudrun.model import Counters, Records
+from wxcloudrun.model import Counters, Records, Members, Visits
 
 # 初始化日志
 logger = logging.getLogger('log')
@@ -102,4 +102,92 @@ def delete_recordbyid(id):
     except OperationalError as e:
         db.session.rollback()
         logger.info("delete_recordbyid errorMsg= {} ".format(e))
+        raise
+
+
+def ensure_tables():
+    """确保所有表存在（兼容已部署但未执行新表 SQL 的服务）"""
+    try:
+        db.create_all()
+    except OperationalError as e:
+        logger.info("ensure_tables errorMsg= {} ".format(e))
+        raise
+
+
+def query_all_members():
+    try:
+        return Members.query.order_by(Members.id.desc()).all()
+    except OperationalError as e:
+        logger.info("query_all_members errorMsg= {} ".format(e))
+        raise
+
+
+def find_memberbyid(id):
+    try:
+        return Members.query.get(id)
+    except OperationalError as e:
+        logger.info("find_memberbyid errorMsg= {} ".format(e))
+        raise
+
+
+def insert_member(member):
+    try:
+        db.session.add(member)
+        db.session.commit()
+    except OperationalError as e:
+        db.session.rollback()
+        logger.info("insert_member errorMsg= {} ".format(e))
+        raise
+
+
+def delete_memberbyid(id):
+    """删除会员及其关联到店记录"""
+    try:
+        member = Members.query.get(id)
+        if member is None:
+            return False
+        Visits.query.filter(Visits.member_id == id).delete(synchronize_session=False)
+        db.session.delete(member)
+        db.session.commit()
+        return True
+    except OperationalError as e:
+        db.session.rollback()
+        logger.info("delete_memberbyid errorMsg= {} ".format(e))
+        raise
+
+
+def query_all_visits():
+    try:
+        return Visits.query.order_by(Visits.id.desc()).all()
+    except OperationalError as e:
+        logger.info("query_all_visits errorMsg= {} ".format(e))
+        raise
+
+
+def insert_visit(visit, member):
+    """写入到店记录并为会员累计积分"""
+    try:
+        member.points = (member.points or 0) + 10
+        db.session.add(visit)
+        db.session.commit()
+    except OperationalError as e:
+        db.session.rollback()
+        logger.info("insert_visit errorMsg= {} ".format(e))
+        raise
+
+
+def delete_visitbyid(id):
+    try:
+        visit = Visits.query.get(id)
+        if visit is None:
+            return False
+        member = Members.query.get(visit.member_id)
+        if member is not None:
+            member.points = max(0, (member.points or 0) - 10)
+        db.session.delete(visit)
+        db.session.commit()
+        return True
+    except OperationalError as e:
+        db.session.rollback()
+        logger.info("delete_visitbyid errorMsg= {} ".format(e))
         raise
